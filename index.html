@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login</title>
+  <title>Login · App Money</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -14,6 +18,8 @@
       --muted: #8e8e93;
       --accent: #AB9FF2;
       --accent-text: #1b1b1d;
+      --red: #f0616d;
+      --mint: #2ec08b;
     }
 
     * {
@@ -104,6 +110,7 @@
     a {
       color: var(--accent);
       text-decoration: none;
+      cursor: pointer;
     }
 
     a:hover {
@@ -126,6 +133,22 @@
       opacity: 0.9;
     }
 
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pesan {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      text-align: center;
+      color: var(--red);
+    }
+
+    .pesan.ok {
+      color: var(--mint);
+    }
+
     .footer-text {
       margin-top: 20px;
       text-align: center;
@@ -136,8 +159,8 @@
 </head>
 <body>
   <main class="login-card">
-    <h1>Masuk</h1>
-    <p class="subtitle">Silakan isi email dan kata sandi kamu.</p>
+    <h1 id="judul">Masuk</h1>
+    <p id="subjudul" class="subtitle">Masuk ke akun App Money kamu.</p>
 
     <form id="loginForm">
       <div class="field">
@@ -147,37 +170,93 @@
 
       <div class="field">
         <label for="password">Kata sandi</label>
-        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        <input id="password" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" />
       </div>
 
-      <div class="row">
+      <div class="row" id="opsiRow">
         <label class="remember">
-          <input id="remember" type="checkbox" name="remember" />
+          <input id="remember" type="checkbox" name="remember" checked />
           Ingat saya
         </label>
-        <a href="#lupa-sandi">Lupa kata sandi?</a>
+        <a id="lupaBtn">Lupa kata sandi?</a>
       </div>
 
-      <button type="submit">Masuk</button>
+      <button id="submitBtn" type="submit">Masuk</button>
+      <p id="pesan" class="pesan"></p>
     </form>
 
     <p class="footer-text">
-      Belum punya akun? <a href="#daftar">Daftar</a>
+      <span id="tanyaAkun">Belum punya akun?</span> <a id="gantiMode">Daftar</a>
     </p>
   </main>
 
   <script>
-    if (localStorage.getItem('flowbudget-login')) {
-      window.location.href = 'app.html';
-    }
+    const SUPABASE_URL = 'https://PROJECT_ID_KAMU.supabase.co';
+    const SUPABASE_ANON_KEY = 'ANON_KEY_KAMU';
 
-    document.getElementById('loginForm').onsubmit = function (e) {
-      e.preventDefault();
-      if (document.getElementById('remember').checked) {
-        localStorage.setItem('flowbudget-login', document.getElementById('email').value);
-      } else {
-        sessionStorage.setItem('flowbudget-login', document.getElementById('email').value);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let modeDaftar = false;
+    const pesan = document.getElementById('pesan');
+    const btn = document.getElementById('submitBtn');
+
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = 'app.html';
+    });
+
+    document.getElementById('gantiMode').onclick = () => {
+      modeDaftar = !modeDaftar;
+      pesan.textContent = '';
+      document.getElementById('judul').textContent = modeDaftar ? 'Daftar' : 'Masuk';
+      document.getElementById('subjudul').textContent = modeDaftar
+        ? 'Buat akun App Money baru (sandi minimal 6 karakter).'
+        : 'Masuk ke akun App Money kamu.';
+      btn.textContent = modeDaftar ? 'Daftar' : 'Masuk';
+      document.getElementById('opsiRow').style.display = modeDaftar ? 'none' : 'flex';
+      document.getElementById('tanyaAkun').textContent = modeDaftar ? 'Sudah punya akun?' : 'Belum punya akun?';
+      document.getElementById('gantiMode').textContent = modeDaftar ? 'Masuk' : 'Daftar';
+    };
+
+    document.getElementById('lupaBtn').onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        pesan.className = 'pesan';
+        pesan.textContent = 'Isi email kamu dulu di kolom atas.';
+        return;
       }
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      pesan.className = error ? 'pesan' : 'pesan ok';
+      pesan.textContent = error ? error.message : 'Link reset sandi sudah dikirim ke email kamu.';
+    };
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      pesan.textContent = '';
+      pesan.className = 'pesan';
+
+      const { data, error } = modeDaftar
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = modeDaftar ? 'Daftar' : 'Masuk';
+
+      if (error) {
+        pesan.textContent = error.message;
+        return;
+      }
+
+      if (modeDaftar && !data.session) {
+        pesan.className = 'pesan ok';
+        pesan.textContent = 'Pendaftaran berhasil! Cek email untuk konfirmasi lalu masuk.';
+        return;
+      }
+
       window.location.href = 'app.html';
     };
   </script>
