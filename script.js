@@ -1,13 +1,21 @@
+const SUPABASE_URL = 'https://PROJECT_ID_KAMU.supabase.co';
+const SUPABASE_ANON_KEY = 'ANON_KEY_KAMU';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+sb.auth.getSession().then(({ data }) => {
+  if (!data.session) window.location.href = 'index.html';
+});
+
 const $ = id => document.getElementById(id);
 const KATEGORI = {
   keluar: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Hiburan', 'Lainnya'],
   masuk: ['Gaji', 'Bonus', 'Usaha sampingan', 'Lainnya']
 };
-const KEY = 'flowbudget';
+const KEY = 'appmoney';
 const IKON = {"wallet": "<path d=\"M3 7a2 2 0 012-2h12v4M3 7v10a2 2 0 002 2h15V9H5a2 2 0 01-2-2zM16 14h.01\"/>", "bank": "<path d=\"M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18\"/>", "card": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M3 10h18\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9H11a1.5 1.5 0 000 3h2a1.5 1.5 0 010 3H9M12 7v10\"/>", "bag": "<path d=\"M5 8h14l-1 12H6zM9 8a3 3 0 016 0\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/>", "home": "<path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/>", "moon": "<path d=\"M20 14A8 8 0 1110 4a7 7 0 0010 10z\"/>", "food": "<path d=\"M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-3 8 0 10\"/>", "car": "<path d=\"M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2\"/>", "bill": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/>", "gift": "<path d=\"M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9C7 9 7 3 12 9c5-6 5 0 0 0\"/>", "dots": "<path d=\"M5 12h.01M12 12h.01M19 12h.01\"/>", "down": "<path d=\"M12 4v16M6 14l6 6 6-6\"/>", "up": "<path d=\"M12 20V4M6 10l6-6 6 6\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13\"/>", "chev": "<path d=\"M6 9l6 6 6-6\"/>", "check": "<path d=\"M5 12l5 5 9-10\"/>", "export": "<path d=\"M12 15V3M7 8l5-5 5 5M4 15v6h16v-6\"/>"};
 const svg = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IKON[n] || IKON.wallet}</svg>`;
 const IKON_KATEGORI = {Makan:'food', Transportasi:'car', Belanja:'bag', Tagihan:'bill', Hiburan:'star', Gaji:'coin', Bonus:'gift', 'Usaha sampingan':'bank', Lainnya:'dots', Transfer:'bank'};
-const WKEY = 'flowbudget-dompet';
+const WKEY = 'appmoney-dompet';
 const PILIHAN = ['wallet', 'coin', 'bank', 'card', 'bag', 'star', 'home', 'moon'];
 let dompet, ikonPilih;
 try { dompet = JSON.parse(localStorage.getItem(WKEY)); } catch (e) {}
@@ -82,7 +90,6 @@ function render() {
   if (!urut.length) $('list').innerHTML = semua.length ? '<li>Tidak ada yang cocok. Coba kata lain.</li>' : '<li>Belum ada transaksi. Ketuk Masuk atau Keluar untuk mencatat.</li>';
   gambar(semua);
 }
-
 document.querySelectorAll('[data-buka]').forEach(b => b.onclick = () => {
   tipe = b.dataset.buka;
   $('judul').textContent = tipe === 'masuk' ? 'Catat pemasukan' : 'Catat pengeluaran';
@@ -236,7 +243,7 @@ $('ekspor').onclick = async () => {
       h[b.Jenis] += b['Jumlah (Rp)'];
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.values(harian)), 'Harian');
-    const nama = `flowbudget-${hariIni()}.xlsx`;
+    const nama = `app-money-${hariIni()}.xlsx`;
     const unduh = await unduhan;
     if (unduh) await unduh.save({filename: nama, data: XLSX.write(wb, {bookType: 'xlsx', type: 'array'})});
     else XLSX.writeFile(wb, nama);
@@ -261,7 +268,7 @@ $('kirimEmail').onclick = async () => {
   let tersalin = false;
   try { await navigator.clipboard.writeText(kode); tersalin = true; } catch (e) {}
   const isi = encodeURIComponent(kode).length < 1800 ? kode : 'Tempel kode backup di sini.';
-  location.href = `mailto:${encodeURIComponent($('email').value)}?subject=${encodeURIComponent('Backup FlowBudget ' + hariIni())}&body=${encodeURIComponent(isi)}`;
+  location.href = `mailto:${encodeURIComponent($('email').value)}?subject=${encodeURIComponent('Backup App Money ' + hariIni())}&body=${encodeURIComponent(isi)}`;
   $('infoBackup').textContent = (tersalin ? 'Kode sudah disalin. ' : 'Salin kode di kotak atas. ') + 'Kalau isi email belum berisi kode, tempel lalu kirim. Kalau aplikasi email tidak terbuka, kirim manual.';
 };
 
@@ -282,6 +289,19 @@ $('pulih').onclick = () => {
   simpan(); simpanDompet(); render();
   $('pulih').textContent = 'Pulihkan dari kode';
   $('infoBackup').textContent = 'Data berhasil dipulihkan.';
+};
+
+$('keluarAkun').onclick = async () => {
+  const b = $('keluarAkun');
+  if (b.textContent.trim() === 'Keluar') {
+    b.textContent = 'Yakin keluar?';
+    setTimeout(() => { if (b) b.textContent = 'Keluar'; }, 3000);
+    return;
+  }
+  b.disabled = true;
+  b.textContent = 'Keluar...';
+  await sb.auth.signOut();
+  window.location.href = 'index.html';
 };
 
 buka('beranda');
