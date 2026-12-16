@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #1b1b1d;
+      --card: #262629;
+      --border: #323236;
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --accent: #AB9FF2;
+      --accent-text: #1b1b1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .footer-text {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <h1>Masuk</h1>
+    <p class="subtitle">Silakan isi email dan kata sandi kamu.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="nama@email.com" />
+      </div>
+
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <div class="row">
+        <label class="remember">
+          <input id="remember" type="checkbox" name="remember" />
+          Ingat saya
+        </label>
+        <a href="#lupa-sandi">Lupa kata sandi?</a>
+      </div>
+
+      <button type="submit">Masuk</button>
+    </form>
+
+    <p class="footer-text">
+      Belum punya akun? <a href="#daftar">Daftar</a>
+    </p>
+  </main>
+
+  <script>
+    if (localStorage.getItem('flowbudget-login')) {
+      window.location.href = 'app.html';
+    }
+
+    document.getElementById('loginForm').onsubmit = function (e) {
+      e.preventDefault();
+      if (document.getElementById('remember').checked) {
+        localStorage.setItem('flowbudget-login', document.getElementById('email').value);
+      } else {
+        sessionStorage.setItem('flowbudget-login', document.getElementById('email').value);
+      }
+      window.location.href = 'app.html';
+    };
+  </script>
+</body>
+</html>
