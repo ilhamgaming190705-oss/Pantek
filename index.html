@@ -27,7 +27,7 @@
   <nav class="aksi">
     <button data-buka="masuk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>Masuk</button>
     <button data-buka="keluar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6"/></svg>Keluar</button>
-    <button id="keRiwayat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Riwayat</button>
+    <button id="bukaTransfer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Transfer</button>
     <button id="eye"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeText">Sembunyi</span></button>
   </nav>
 
@@ -60,6 +60,7 @@
 
   <section data-page="beranda riwayat">
     <button id="ekspor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v6h16v-6"/></svg>Ekspor ke Excel</button>
+    <button id="bukaBackup" class="save">Backup email / Pulihkan</button>
     <p id="status" role="status"></p>
   </section>
 </main>
@@ -79,6 +80,31 @@
     <input id="tanggal" type="date" aria-label="Tanggal" required>
     <button class="save">Simpan transaksi</button>
     <button type="button" id="batal">Batal</button>
+  </form>
+</dialog>
+
+<dialog id="transfer">
+  <form id="formTransfer">
+    <h2>Transfer antar dompet</h2>
+    <p id="dari"></p>
+    <select id="tujuan" aria-label="Dompet tujuan" required></select>
+    <input id="nominal" type="number" min="1" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah transfer" required>
+    <input id="tglTransfer" type="date" aria-label="Tanggal" required>
+    <p id="info" role="status"></p>
+    <button class="save" id="kirim">Kirim</button>
+    <button type="button" id="batalTransfer">Batal</button>
+  </form>
+</dialog>
+
+<dialog id="backup">
+  <form id="formBackup">
+    <h2>Backup dan pulihkan</h2>
+    <input id="email" type="email" placeholder="Email kamu" aria-label="Email">
+    <button type="button" class="save" id="kirimEmail">Kirim backup ke email</button>
+    <textarea id="kode" rows="5" placeholder="Kode backup. Untuk memulihkan, tempel di sini." aria-label="Kode backup"></textarea>
+    <button type="button" id="pulih">Pulihkan dari kode</button>
+    <p id="infoBackup" role="status"></p>
+    <button type="button" id="tutupBackup">Tutup</button>
   </form>
 </dialog>
 
